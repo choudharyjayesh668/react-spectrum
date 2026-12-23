@@ -249,6 +249,65 @@ export const DraggableGridListExample: StoryObj<typeof DraggableGridListRender> 
   }
 };
 
+function DragButtonGridList({pointerDragSource}: {pointerDragSource: 'item' | 'handle'}) {
+  let list = useListData({
+    initialItems: [{id: 'Apple'}, {id: 'Banana'}, {id: 'Orange'}]
+  });
+  let {dragAndDropHooks} = useDragAndDrop({
+    pointerDragSource,
+    getItems: keys => [...keys].map(key => ({'text/plain': String(key)})),
+    onReorder(e) {
+      if (e.target.dropPosition === 'before') {
+        list.moveBefore(e.target.key, e.keys);
+      } else if (e.target.dropPosition === 'after') {
+        list.moveAfter(e.target.key, e.keys);
+      }
+    }
+  });
+
+  let label = `pointerDragSource: '${pointerDragSource}'`;
+  return (
+    <div>
+      <code>{label}</code>
+      <GridList
+        aria-label={label}
+        className={styles.menu}
+        style={{width: 240}}
+        items={list.items}
+        dragAndDropHooks={dragAndDropHooks}>
+        {item => (
+          <GridListItem
+            textValue={item.id}
+            style={{display: 'flex', alignItems: 'center', gap: 8, padding: 4}}>
+            <Button
+              slot="drag"
+              aria-label={`Drag ${item.id}`}
+              style={({isHovered, isPressed}) => ({
+                backgroundColor: isPressed ? '#a33200' : isHovered ? '#005fcc' : '#454545',
+                color: 'white',
+                width: 32,
+                height: 32,
+                fontSize: 20
+              })}>
+              ≡
+            </Button>
+            {item.id}
+          </GridListItem>
+        )}
+      </GridList>
+    </div>
+  );
+}
+
+export const DragButtonStates: GridListStory = {
+  render: () => (
+    <div style={{display: 'flex', flexWrap: 'wrap', gap: 24}}>
+      <DragButtonGridList pointerDragSource="item" />
+      <DragButtonGridList pointerDragSource="handle" />
+    </div>
+  )
+};
+
 const DraggableGridListSectionsRender = (args: GridListProps<any>) => {
   let tree = useTreeData({
     initialItems: [
